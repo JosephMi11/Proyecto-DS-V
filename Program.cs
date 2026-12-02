@@ -23,23 +23,36 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 
-app.UseDefaultFiles();
-app.UseStaticFiles();
 app.UseSession();
 
 app.Use(async (ctx, next) =>
 {
-    if (ctx.Request.Path.StartsWithSegments("/api") &&
-        !ctx.Request.Path.StartsWithSegments("/api/auth/login") &&
-        !ctx.Request.Path.StartsWithSegments("/api/auth/me") &&
+    var path = ctx.Request.Path;
+    var isApi = path.StartsWithSegments("/api");
+    var isPublicApi = path.StartsWithSegments("/api/auth/login") ||
+                      path.StartsWithSegments("/api/auth/me");
+    var isProtectedPage = path.Value?.EndsWith(".html", StringComparison.OrdinalIgnoreCase) == true &&
+                          !string.Equals(path.Value, "/index.html", StringComparison.OrdinalIgnoreCase);
+
+    if ((isApi && !isPublicApi || isProtectedPage) &&
         ctx.Session.GetInt32("UsuarioID") is null)
     {
-        ctx.Response.StatusCode = 401;
-        await ctx.Response.WriteAsJsonAsync(new { ok = false, mensaje = "Debe iniciar sesión." });
+        if (isApi)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await ctx.Response.WriteAsJsonAsync(new { ok = false, mensaje = "Debe iniciar sesión." });
+        }
+        else
+        {
+            ctx.Response.Redirect("/index.html");
+        }
         return;
     }
     await next();
 });
+
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.MapControllers();
 app.Run();
