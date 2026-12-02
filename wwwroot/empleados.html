@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Empleados | Nómina</title>
+  <link rel="stylesheet" href="css/empleados.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Nómina de empleados</h1>
+    <button type="button" class="btn-salir" id="btnSalir">Cerrar sesión</button>
+  </header>
+
+  <main class="contenedor">
+    <section class="herramientas" aria-label="Buscar empleados">
+      <div class="campo">
+        <label for="busqueda">Buscar por nombre o cédula</label>
+        <input id="busqueda" type="search" placeholder="Ej. Ana o 8-123-456" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="filtro-depto">Departamento</label>
+        <select id="filtro-depto">
+          <option value="">Todos</option>
+        </select>
+      </div>
+      <!-- Persona 3: aquí va el botón “Nuevo empleado” -->
+    </section>
+
+    <p id="resumen" class="resumen" aria-live="polite"></p>
+
+    <table class="tabla" id="tabla-empleados">
+      <thead>
+        <tr>
+          <th>Cédula</th>
+          <th>Nombre</th>
+          <th>Departamento</th>
+          <th>Cargo</th>
+          <th class="num">Salario base</th>
+          <th>Ingreso</th>
+          <th><span class="solo-lector">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody id="cuerpo-tabla"></tbody>
+    </table>
+    <p id="vacio" class="vacio" hidden>No hay empleados que coincidan. Cambia la búsqueda o el departamento.</p>
+  </main>
+
+  <!-- Formulario para editar un empleado -->
+  <dialog id="dialogo-editar" aria-labelledby="titulo-editar">
+    <form id="form-editar" novalidate>
+      <h2 id="titulo-editar">Editar empleado</h2>
+      <input type="hidden" id="e-id">
+
+      <div class="campo">
+        <label for="e-cedula">Cédula</label>
+        <input id="e-cedula" required placeholder="8-123-456">
+        <small class="error" id="err-cedula"></small>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="e-nombre">Nombre</label>
+          <input id="e-nombre" required>
+          <small class="error" id="err-nombre"></small>
+        </div>
+        <div class="campo">
+          <label for="e-apellido">Apellido</label>
+          <input id="e-apellido" required>
+          <small class="error" id="err-apellido"></small>
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="e-depto">Departamento</label>
+          <input id="e-depto" required list="lista-deptos">
+          <datalist id="lista-deptos"></datalist>
+          <small class="error" id="err-depto"></small>
+        </div>
+        <div class="campo">
+          <label for="e-cargo">Cargo</label>
+          <input id="e-cargo" required>
+          <small class="error" id="err-cargo"></small>
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="e-salario">Salario base (B/.)</label>
+          <input id="e-salario" type="number" step="0.01" min="0" required>
+          <small class="error" id="err-salario"></small>
+        </div>
+        <div class="campo">
+          <label for="e-ingreso">Fecha de ingreso</label>
+          <input id="e-ingreso" type="date" required>
+          <small class="error" id="err-ingreso"></small>
+        </div>
+      </div>
+
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-editar">Cancelar</button>
+        <button type="submit" id="guardar-editar">Guardar cambios</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/auth.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/empleados.js"></script>
+</body>
+</html>
