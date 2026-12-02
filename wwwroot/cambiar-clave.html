@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cambiar contraseña</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <h1>Cambio de contraseña</h1>
+    <p class="subtitle">Por seguridad, debe cambiar su contraseña antes de continuar.</p>
+
+    <form id="formCambio" novalidate>
+      <label for="nueva">Nueva contraseña (mín. 8, con letra y número)</label>
+      <input id="nueva" type="password" minlength="8" required
+             pattern="(?=.*[A-Za-z])(?=.*\d).{8,}"
+             autocomplete="off" spellcheck="false" />
+
+      <label for="confirmar">Confirmar contraseña</label>
+      <input id="confirmar" type="password" minlength="8" required
+             autocomplete="off" spellcheck="false" />
+
+      <button type="submit">Guardar y continuar</button>
+    </form>
+    <p id="mensaje" class="mensaje" role="alert" aria-live="polite"></p>
+  </main>
+
+  <script>
+    document.getElementById('formCambio').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('mensaje');
+      const nueva = document.getElementById('nueva').value;
+      const conf  = document.getElementById('confirmar').value;
+
+      msg.textContent = '';
+      msg.className = 'mensaje';
+
+      if (nueva.length < 8 || !/[A-Za-z]/.test(nueva) || !/\d/.test(nueva)) {
+        msg.textContent = 'La contraseña debe tener al menos 8 caracteres e incluir letra y número.';
+        msg.className = 'mensaje error';
+        return;
+      }
+      if (nueva !== conf) {
+        msg.textContent = 'Las contraseñas no coinciden.';
+        msg.className = 'mensaje error';
+        return;
+      }
+
+      try {
+        const r = await fetch('/api/auth/cambiar-clave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ nuevaContrasena: nueva })
+        });
+        const data = await r.json();
+
+        if (data.ok) {
+          sessionStorage.removeItem('cambioObligatorio');
+          window.location.href = 'dashboard.html';
+        } else {
+          msg.textContent = data.mensaje || 'No se pudo cambiar la contraseña.';
+          msg.className = 'mensaje error';
+        }
+      } catch {
+        msg.textContent = 'Error de red. Intente de nuevo.';
+        msg.className = 'mensaje error';
+      }
+    });
+  </script>
+</body>
+</html>

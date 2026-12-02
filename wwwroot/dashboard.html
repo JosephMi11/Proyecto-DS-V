@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>MODULO - Panel principal</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="app-body">
+  <header class="topbar">
+    <span id="saludo">Cargando...</span>
+    <button id="btnSalir" class="btn-salir">Cerrar sesión</button>
+  </header>
+
+  <main class="menu">
+    <h2>Panel principal</h2>
+    <div class="cards">
+      <button class="card" data-ruta="empleados.html">👥<br/>Empleados</button>
+      <button class="card" data-ruta="asistencias.html">🕒<br/>Asistencias</button>
+      <button class="card" data-ruta="nominas.html">💰<br/>Nóminas</button>
+      <button class="card" data-ruta="reportes.html">📊<br/>Reportes</button>
+    </div>
+    <p class="nota">Los módulos se integrarán en las siguientes fases del proyecto.</p>
+  </main>
+
+  <script src="js/auth.js"></script>
+  <script>
+    (async () => {
+      const r = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (!r.ok) { window.location.href = 'index.html'; return; }
+      const u = await r.json();
+      document.getElementById('saludo').textContent =
+        `Hola, ${u.nombreUsuario} (${u.rol})`;
+    })();
+
+    document.getElementById('btnSalir').addEventListener('click', cerrarSesion);
+
+    document.querySelectorAll('.card').forEach(b => {
+      b.addEventListener('click', () => {
+        const ruta = b.dataset.ruta;
+        if (ruta) window.location.href = ruta;
+        else alert('Módulo en construcción.');
+      });
+    });
+  </script>
+</body>
+</html>

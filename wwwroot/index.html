@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>MODULO - Iniciar sesión</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <h1>Sistema de Nómina</h1>
+    <p class="subtitle">Módulo administrativo · Panamá</p>
+
+    <form id="loginForm" autocomplete="on" novalidate>
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="usuario" type="text" required autofocus
+             autocomplete="username" />
+
+      <label for="clave">Contraseña</label>
+      <input id="clave" name="clave" type="password" required minlength="1"
+             autocomplete="off" spellcheck="false" />
+
+      <button type="submit" id="btnLogin">Iniciar sesión</button>
+    </form>
+
+    <p id="mensaje" class="mensaje" role="alert" aria-live="polite"></p>
+  </main>
+
+  <script src="js/auth.js"></script>
+</body>
+</html>
