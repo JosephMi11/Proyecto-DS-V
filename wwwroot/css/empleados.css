@@ -40,6 +40,7 @@ body {
 /* Herramientas */
 .herramientas { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 0.75rem; }
 .herramientas .campo { flex: 1 1 220px; }
+.herramientas > button { margin-bottom: 0.9rem; }
 .resumen { margin: 0 0 0.5rem; color: var(--tinta-suave); font-size: 0.9rem; min-height: 1.4em; }
 
 /* Formularios */
@@ -75,6 +76,10 @@ button:hover { background: var(--acento-oscuro); }
 button:disabled { opacity: 0.6; cursor: wait; }
 button.secundario { background: transparent; color: var(--acento); border: 1px solid var(--acento); }
 button.secundario:hover { background: #eff6ff; }
+button.peligro { background: var(--error); }
+button.peligro:hover { background: #b91c1c; }
+button.secundario.peligro { background: transparent; color: var(--error); border-color: var(--error); }
+button.secundario.peligro:hover { background: #fef2f2; }
 .btn-salir {
   width: auto;
   min-height: 40px;
@@ -102,6 +107,7 @@ button.secundario:hover { background: #eff6ff; }
 .num { text-align: right !important; font-variant-numeric: tabular-nums; }
 .nombre { font-weight: 600; }
 .celda-acciones { white-space: nowrap; text-align: right !important; }
+.celda-acciones button + button { margin-left: 0.35rem; }
 .vacio { padding: 2rem 1rem; text-align: center; color: var(--tinta-suave); background: var(--superficie); border: 1px dashed var(--linea); border-radius: var(--radio); }
 .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -140,12 +146,19 @@ dialog h2 { margin: 0 0 1rem; font-size: 1.2rem; }
   .tabla th:nth-child(4), .tabla td:nth-child(4) { display: none; } /* oculta Cargo */
 }
 
+@media (641px <= width <= 720px) {
+  .tabla th, .tabla td { padding-inline: 0.6rem; }
+  .celda-acciones button { display: block; width: 100%; }
+  .celda-acciones button + button { margin: 0.35rem 0 0; }
+}
+
 /* Teléfonos: cada fila se convierte en tarjeta */
 @media (max-width: 640px) {
   .barra { flex-wrap: wrap; }
   .contenedor { padding: 1rem; }
   .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; width: 100%; }
   .tabla { background: transparent; border: 0; }
+  .tabla[hidden] { display: none; }
   .tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .tabla tbody tr {
     background: var(--superficie);

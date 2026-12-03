@@ -4,7 +4,7 @@
   solo se reemplaza el cuerpo de cada función por un fetch(); el resto del sitio no cambia.
 
   Persona 2: obtenerEmpleados, buscarEmpleados, obtenerEmpleado, actualizarEmpleado.
-  Persona 3: agregar aquí crearEmpleado y eliminarEmpleado (mismo patrón).
+  Persona 3: crearEmpleado y eliminarEmpleado.
   Persona 4: manejo general de errores y estructura final de este archivo.
 */
 
@@ -86,4 +86,28 @@ async function actualizarEmpleado(id, datos) {
   lista[indice] = { ...lista[indice], ...datos, id: Number(id) };
   guardarTodos(lista);
   return simularRed(lista[indice]);
+}
+
+/* ---------- PERSONA 3: crear y eliminar ---------- */
+
+async function crearEmpleado(datos) {
+  const lista = leerTodos();
+  const cedulaRepetida = lista.some(e => e.cedula.toLowerCase() === datos.cedula.toLowerCase());
+  if (cedulaRepetida) throw new Error("Ya existe otro empleado con esa cédula.");
+
+  const id = lista.reduce((mayor, empleado) => Math.max(mayor, empleado.id), Date.now()) + 1;
+  const empleado = { ...datos, id };
+  lista.push(empleado);
+  guardarTodos(lista);
+  return simularRed(empleado);
+}
+
+async function eliminarEmpleado(id) {
+  const lista = leerTodos();
+  const indice = lista.findIndex(e => e.id === Number(id));
+  if (indice === -1) throw new Error("El empleado ya no existe.");
+
+  lista.splice(indice, 1);
+  guardarTodos(lista);
+  return simularRed();
 }

@@ -1,6 +1,6 @@
 /*
   empleados.js — PERSONA 2: consultar (listado, búsqueda, filtro) y actualizar (editar).
-  Persona 3 agrega en este mismo archivo crear y eliminar.
+  Persona 3: crear y eliminar.
 */
 
 const cuerpoTabla   = document.getElementById("cuerpo-tabla");
@@ -10,6 +10,7 @@ const resumen       = document.getElementById("resumen");
 const busqueda      = document.getElementById("busqueda");
 const filtroDepto   = document.getElementById("filtro-depto");
 const dialogo       = document.getElementById("dialogo-editar");
+const dialogoEliminar = document.getElementById("dialogo-eliminar");
 const formEditar    = document.getElementById("form-editar");
 const botonGuardar  = document.getElementById("guardar-editar");
 const aviso         = document.getElementById("aviso");
@@ -48,7 +49,7 @@ function dibujarTabla(lista) {
       <td data-etiqueta="Ingreso">${formatoFecha.format(new Date(e.ingreso))}</td>
       <td class="celda-acciones">
         <button type="button" class="secundario" data-accion="editar" data-id="${e.id}">Editar</button>
-        <!-- Persona 3: aquí va el botón Eliminar -->
+${dialogoEliminar ? `<button type="button" class="secundario peligro" data-accion="eliminar" data-id="${e.id}">Eliminar</button>` : ""}
       </td>
     </tr>`).join("");
 
@@ -77,7 +78,7 @@ async function cargarDepartamentos() {
     filtroDepto.innerHTML = '<option value="">Todos</option>' +
       departamentos.map(d => `<option>${escapar(d)}</option>`).join("");
     filtroDepto.value = departamentos.includes(actual) ? actual : "";
-    document.getElementById("lista-deptos").innerHTML = departamentos.map(d => `<option value="${escapar(d)}">`).join("");
+    document.getElementById("lista-deptos").replaceChildren(...departamentos.map(d => new Option("", d)));
   } catch (error) {
     mostrarAviso("No se pudieron cargar los departamentos.", "error");
   }
@@ -102,8 +103,6 @@ const campos = {
   ingreso:      { input: "e-ingreso", error: "err-ingreso" }
 };
 
-const REGEX_CEDULA = /^(PE|E|N|\d{1,2}(AV|PI)?)-\d{1,4}-\d{1,6}$/i;
-
 function leerFormulario() {
   const v = clave => document.getElementById(campos[clave].input).value.trim();
   return {
@@ -111,25 +110,6 @@ function leerFormulario() {
     departamento: v("departamento"), cargo: v("cargo"),
     salario: v("salario"), ingreso: v("ingreso")
   };
-}
-
-function validar(d) {
-  const errores = {};
-  if (!d.cedula) errores.cedula = "Escribe la cédula.";
-  else if (!REGEX_CEDULA.test(d.cedula)) errores.cedula = "Formato no válido. Ejemplo: 8-123-456 o PE-12-345.";
-
-  if (!d.nombre) errores.nombre = "Escribe el nombre.";
-  if (!d.apellido) errores.apellido = "Escribe el apellido.";
-  if (!d.departamento) errores.departamento = "Indica el departamento.";
-  if (!d.cargo) errores.cargo = "Indica el cargo.";
-
-  if (d.salario === "") errores.salario = "Escribe el salario base.";
-  else if (isNaN(Number(d.salario)) || Number(d.salario) <= 0) errores.salario = "El salario debe ser mayor que cero.";
-
-  if (!d.ingreso) errores.ingreso = "Elige la fecha de ingreso.";
-  else if (new Date(d.ingreso) > new Date()) errores.ingreso = "La fecha de ingreso no puede ser futura.";
-
-  return errores;
 }
 
 function mostrarErrores(errores) {
@@ -171,7 +151,7 @@ botonSalir.addEventListener("click", cerrarSesion);
 formEditar.addEventListener("submit", async evento => {
   evento.preventDefault();
   const datos = leerFormulario();
-  const errores = validar(datos);
+  const errores = validarEmpleado(datos);
   mostrarErrores(errores);
   if (Object.keys(errores).length) return;
 
@@ -191,6 +171,116 @@ formEditar.addEventListener("submit", async evento => {
   } finally {
     botonGuardar.disabled = false;
     botonGuardar.textContent = "Guardar cambios";
+  }
+});
+
+/* ---------- Crear ---------- */
+
+const botonNuevo = document.getElementById("nuevo-empleado");
+const dialogoCrear = document.getElementById("dialogo-crear");
+const formCrear = document.getElementById("form-crear");
+const botonCrear = document.getElementById("guardar-crear");
+const cancelarCrear = document.getElementById("cancelar-crear");
+const errorCrear = document.getElementById("error-crear");
+
+function mostrarErroresCreacion(errores) {
+  const entradas = formCrear.querySelectorAll("input[name]");
+  for (const input of entradas) {
+    const mensaje = errores[input.name] || "";
+    document.getElementById(input.getAttribute("aria-describedby")).textContent = mensaje;
+    input.classList.toggle("invalido", Boolean(mensaje));
+    input.setAttribute("aria-invalid", Boolean(mensaje));
+  }
+}
+
+botonNuevo?.addEventListener("click", () => {
+  formCrear.reset();
+  mostrarErroresCreacion({});
+  errorCrear.hidden = true;
+  dialogoCrear.showModal();
+});
+
+cancelarCrear?.addEventListener("click", () => dialogoCrear.close());
+dialogoCrear?.addEventListener("cancel", evento => {
+  if (botonCrear.disabled) evento.preventDefault();
+});
+
+formCrear?.addEventListener("submit", async evento => {
+  evento.preventDefault();
+  if (botonCrear.disabled) return;
+  errorCrear.hidden = true;
+
+  const datos = Object.fromEntries(
+    Array.from(new FormData(formCrear), ([campo, valor]) => [campo, valor.trim()])
+  );
+  const errores = validarEmpleado(datos);
+  mostrarErroresCreacion(errores);
+  const primerError = formCrear.querySelector(".invalido");
+  if (primerError) {
+    primerError.focus();
+    return;
+  }
+
+  botonCrear.disabled = cancelarCrear.disabled = true;
+  botonCrear.textContent = "Guardando…";
+  try {
+    await crearEmpleado({ ...datos, salario: Number(datos.salario) });
+    dialogoCrear.close();
+    busqueda.value = "";
+    filtroDepto.value = "";
+    mostrarAviso("Empleado creado.");
+    await cargarDepartamentos();
+    await cargarListado();
+  } catch (error) {
+    errorCrear.hidden = false;
+    errorCrear.textContent = error.message || "No se pudo crear el empleado. Intenta de nuevo.";
+  } finally {
+    botonCrear.disabled = cancelarCrear.disabled = false;
+    botonCrear.textContent = "Guardar empleado";
+  }
+});
+
+/* ---------- Eliminar ---------- */
+
+const formEliminar = document.getElementById("form-eliminar");
+const botonEliminar = document.getElementById("confirmar-eliminar");
+const cancelarEliminar = document.getElementById("cancelar-eliminar");
+const errorEliminar = document.getElementById("error-eliminar");
+
+cuerpoTabla.addEventListener("click", evento => {
+  const boton = evento.target.closest('[data-accion="eliminar"]');
+  if (!boton || !dialogoEliminar) return;
+  const nombre = boton.closest("tr").querySelector(".nombre").textContent.trim();
+  document.getElementById("detalle-eliminar").textContent = "¿Deseas eliminar a " + nombre + "?";
+  formEliminar.dataset.id = boton.dataset.id;
+  errorEliminar.hidden = true;
+  dialogoEliminar.showModal();
+});
+
+cancelarEliminar?.addEventListener("click", () => dialogoEliminar.close());
+dialogoEliminar?.addEventListener("cancel", evento => {
+  if (botonEliminar.disabled) evento.preventDefault();
+});
+
+formEliminar?.addEventListener("submit", async evento => {
+  evento.preventDefault();
+  if (botonEliminar.disabled) return;
+  errorEliminar.hidden = true;
+  botonEliminar.disabled = cancelarEliminar.disabled = true;
+  botonEliminar.textContent = "Eliminando…";
+  try {
+    await eliminarEmpleado(formEliminar.dataset.id);
+    dialogoEliminar.close();
+    mostrarAviso("Empleado eliminado.");
+    await cargarDepartamentos();
+    await cargarListado();
+    busqueda.focus();
+  } catch (error) {
+    errorEliminar.hidden = false;
+    errorEliminar.textContent = error.message || "No se pudo eliminar el empleado. Intenta de nuevo.";
+  } finally {
+    botonEliminar.disabled = cancelarEliminar.disabled = false;
+    botonEliminar.textContent = "Eliminar";
   }
 });
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Empleados | Nómina</title>
-  <link rel="stylesheet" href="css/empleados.css">
+  <link rel="stylesheet" href="css/empleados.css?v=2">
 </head>
 <body>
   <header class="barra">
@@ -24,7 +24,7 @@
           <option value="">Todos</option>
         </select>
       </div>
-      <!-- Persona 3: aquí va el botón “Nuevo empleado” -->
+      <button type="button" id="nuevo-empleado">Nuevo empleado</button>
     </section>
 
     <p id="resumen" class="resumen" aria-live="polite"></p>
@@ -73,7 +73,6 @@
         <div class="campo">
           <label for="e-depto">Departamento</label>
           <input id="e-depto" required list="lista-deptos">
-          <datalist id="lista-deptos"></datalist>
           <small class="error" id="err-depto"></small>
         </div>
         <div class="campo">
@@ -102,10 +101,79 @@
     </form>
   </dialog>
 
+  <dialog id="dialogo-crear" aria-labelledby="titulo-crear">
+    <form id="form-crear" novalidate>
+      <h2 id="titulo-crear">Nuevo empleado</h2>
+
+      <div class="campo">
+        <label for="n-cedula">Cédula</label>
+        <input id="n-cedula" aria-describedby="err-n-cedula" name="cedula" required placeholder="8-123-456">
+        <small class="error" id="err-n-cedula"></small>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="n-nombre">Nombre</label>
+          <input id="n-nombre" aria-describedby="err-n-nombre" name="nombre" required>
+          <small class="error" id="err-n-nombre"></small>
+        </div>
+        <div class="campo">
+          <label for="n-apellido">Apellido</label>
+          <input id="n-apellido" aria-describedby="err-n-apellido" name="apellido" required>
+          <small class="error" id="err-n-apellido"></small>
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="n-depto">Departamento</label>
+          <input id="n-depto" aria-describedby="err-n-depto" name="departamento" required list="lista-deptos">
+          <small class="error" id="err-n-depto"></small>
+        </div>
+        <div class="campo">
+          <label for="n-cargo">Cargo</label>
+          <input id="n-cargo" aria-describedby="err-n-cargo" name="cargo" required>
+          <small class="error" id="err-n-cargo"></small>
+        </div>
+      </div>
+      <div class="fila">
+        <div class="campo">
+          <label for="n-salario">Salario base (B/.)</label>
+          <input id="n-salario" aria-describedby="err-n-salario" name="salario" type="number" step="0.01" min="0" required>
+          <small class="error" id="err-n-salario"></small>
+        </div>
+        <div class="campo">
+          <label for="n-ingreso">Fecha de ingreso</label>
+          <input id="n-ingreso" aria-describedby="err-n-ingreso" name="ingreso" type="date" required>
+          <small class="error" id="err-n-ingreso"></small>
+        </div>
+      </div>
+
+      <p class="error" id="error-crear" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-crear">Cancelar</button>
+        <button type="submit" id="guardar-crear">Guardar empleado</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-eliminar" aria-labelledby="titulo-eliminar" aria-describedby="detalle-eliminar">
+    <form id="form-eliminar">
+      <h2 id="titulo-eliminar">Eliminar empleado</h2>
+      <p id="detalle-eliminar"></p>
+      <p class="error" id="error-eliminar" role="alert" hidden></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar-eliminar" autofocus>Cancelar</button>
+        <button type="submit" class="peligro" id="confirmar-eliminar">Eliminar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="lista-deptos"></datalist>
+
   <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
   <script src="js/auth.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/empleados.js"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/validaciones.js?v=2"></script>
+  <script src="js/empleados.js?v=2"></script>
 </body>
 </html>
