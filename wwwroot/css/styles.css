@@ -1,0 +1,231 @@
+/*
+  styles.css — Persona 4: estilos compartidos y responsivos.
+  Lo usan index.html, dashboard.html y cambiar-clave.html.
+  (empleados.html conserva css/empleados.css, que ya convierte la tabla en tarjetas.)
+  Breakpoints: celular <= 640px | tableta 641–1024px | computadora > 1024px
+*/
+
+:root {
+    --tinta: #0f172a;
+    --tinta-suave: #64748b;
+    --papel: #f1f5f9;
+    --superficie: #ffffff;
+    --linea: #e2e8f0;
+    --acento: #2563eb;
+    --acento-oscuro: #1d4ed8;
+    --error: #dc2626;
+    --ok: #15803d;
+    --radio: 8px;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    color: var(--tinta);
+}
+
+/* ---------- Formularios y botones ---------- */
+label {
+    display: block;
+    font-size: .85rem;
+    color: #334155;
+    margin: .75rem 0 .25rem;
+}
+
+input {
+    width: 100%;
+    padding: .7rem .85rem;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radio);
+    font-size: 1rem;
+}
+
+    input:focus-visible {
+        outline: 2px solid var(--acento);
+        border-color: var(--acento);
+    }
+
+button {
+    width: 100%;
+    margin-top: 1.2rem;
+    padding: .8rem;
+    min-height: 44px; /* área táctil cómoda */
+    background: var(--acento);
+    color: #fff;
+    border: 0;
+    border-radius: var(--radio);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+    button:hover {
+        background: var(--acento-oscuro);
+    }
+
+    button:disabled {
+        background: #93c5fd;
+        cursor: not-allowed;
+    }
+
+    button:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+    }
+
+.mensaje {
+    min-height: 1.4em;
+    margin-top: .9rem;
+    font-size: .9rem;
+}
+
+    .mensaje.error {
+        color: var(--error);
+    }
+
+    .mensaje.ok {
+        color: var(--ok);
+    }
+
+/* ---------- Login y cambio de clave ---------- */
+.login-body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: linear-gradient(135deg, #1e3a8a, #0f172a);
+}
+
+.login-card {
+    background: var(--superficie);
+    padding: 2rem 2.5rem;
+    border-radius: 14px;
+    width: min(400px, 100%);
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+
+    .login-card h1 {
+        margin: 0 0 .25rem;
+        font-size: 1.4rem;
+    }
+
+.subtitle {
+    margin: 0 0 1.25rem;
+    color: var(--tinta-suave);
+    font-size: .9rem;
+}
+
+/* ---------- Dashboard ---------- */
+.app-body {
+    background: var(--papel);
+    min-height: 100vh;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+    background: var(--tinta);
+    color: #fff;
+    padding: .9rem 1.5rem;
+}
+
+.btn-salir {
+    width: auto;
+    margin: 0;
+    padding: .5rem 1rem;
+    min-height: 40px;
+    background: var(--error);
+}
+
+    .btn-salir:hover {
+        background: #b91c1c;
+    }
+
+.menu {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.card {
+    margin: 0;
+    padding: 2rem 1rem;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    border: 1px solid var(--linea);
+    background: var(--superficie);
+    color: var(--tinta);
+    cursor: pointer;
+    transition: transform .1s, box-shadow .15s;
+}
+
+    .card:hover {
+        background: var(--superficie);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    }
+
+.nota {
+    color: var(--tinta-suave);
+    font-size: .85rem;
+    margin-top: 1.5rem;
+}
+
+/* ---------- Tableta ---------- */
+@media (min-width: 641px) and (max-width: 1024px) {
+    .menu {
+        margin: 1.5rem auto;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+    .login-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .topbar {
+        padding: .75rem 1rem;
+        font-size: .9rem;
+    }
+
+    .menu {
+        margin: 1rem auto;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 1.25rem 1rem;
+    }
+
+    input {
+        font-size: 16px;
+    }
+    /* evita el zoom automático en iPhone */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
